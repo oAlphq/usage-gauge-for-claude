@@ -15,9 +15,10 @@ Le projet a deux parties :
 | Partie | Où | Rôle |
 | --- | --- | --- |
 | **Le mod** (`mod/`) | Claude Code | Affiche la jauge au-dessus de la zone de saisie et enregistre les relevés |
-| **L'application** (`app/`) | Barre des menus du Mac | Affiche le dernier relevé, visible partout |
+| **L'application** (`app/`) | Barre des menus du Mac | Lit l'utilisation et l'affiche partout, même quand l'application Claude est fermée |
 
-L'application a besoin du mod : sans lui, elle affiche « – ».
+Les deux parties peuvent s'utiliser séparément. Ensemble, l'application affiche
+le relevé le plus récent des deux.
 
 ## Il faut
 
@@ -25,7 +26,10 @@ L'application a besoin du mod : sans lui, elle affiche « – ».
 - une version de Claude Code qui prend en charge les mods (testé avec la 2.1.330 ;
   cette fonction est récente et peut changer) ;
 - un abonnement Claude pour lequel Claude Code indique des limites (testé avec Pro) ;
-- pour l'application, les outils de développement d'Apple : `xcode-select --install`.
+- pour l'application, les outils de développement d'Apple : `xcode-select --install` ;
+- pour la lecture directe, l'application de bureau Claude installée, après avoir
+  ouvert au moins une session dans l'onglet Code : la jauge utilise le Claude Code
+  fourni avec elle.
 
 ## 1. Installer le mod
 
@@ -59,8 +63,16 @@ git clone https://github.com/oAlphq/usage-gauge-for-claude.git
 ```
 
 Le script compile l'application sur ton Mac, l'installe dans `/Applications`
-et la lance à chaque ouverture de session. Le pourcentage apparaît dès que le
-mod, actif dans une session Claude Code, a fait un premier relevé.
+et la lance à chaque ouverture de session. Pour qu'elle lise les chiffres
+elle-même, connecte une fois Claude Code, dans ton navigateur et avec le compte
+qui a ton forfait :
+
+```bash
+./usage-gauge-for-claude/connect.sh
+```
+
+Clique ensuite sur la jauge, puis sur **Actualiser maintenant**. Sans cette
+connexion, l'application affiche seulement les relevés du mod.
 
 L'application est signée localement, mais elle n'est pas notariée par Apple.
 C'est pour cela que le projet propose de la compiler plutôt que de la
@@ -68,32 +80,37 @@ télécharger toute prête.
 
 ## À savoir
 
-- **Dans l'application de bureau Claude**, le mod demande les limites du compte
-  à l'application environ toutes les minutes, sans envoyer de message à Claude.
-  L'utilisation du chat est donc comptée aussi (testé sur un seul Mac). Il faut
-  qu'au moins une session Claude Code avec le mod reste active dans
-  l'application : sinon, les chiffres ne se mettent plus à jour.
-- **Si cette lecture n'est pas disponible**, par exemple si Claude Code est
-  utilisé seul dans un terminal, les chiffres viennent des réponses reçues dans
-  Claude Code. Ce que tu utilises ailleurs n'apparaît alors qu'après la
-  prochaine réponse.
-- Cette lecture utilise un outil interne de l'application Claude (`get_usage`).
-  Il peut changer ou disparaître : la jauge continuerait alors avec les réponses
-  de Claude Code.
-- Le menu indique l'âge du relevé. S'il continue d'augmenter, ouvre une session
-  Claude Code ; si cela ne suffit pas, envoies-y un message.
+- **L'application** lance la commande `/usage` de Claude Code au démarrage, puis
+  environ toutes les 5 minutes. Cela n'appelle pas le modèle. Elle compte aussi
+  l'utilisation du chat et fonctionne avec l'application Claude fermée (testé
+  sur un seul Mac). Elle lance seulement un Claude Code signé par Anthropic,
+  sans tes réglages ni tes mods.
+- **Le mod**, dans une session Claude Code active de l'application de bureau,
+  demande les limites du compte à l'application environ toutes les minutes.
+  Ailleurs, par exemple dans un terminal, ses chiffres viennent des réponses
+  reçues dans Claude Code.
+- Le texte de `/usage` et l'outil interne utilisé par le mod (`get_usage`)
+  peuvent changer. La jauge garde alors le dernier relevé valide, et le mod
+  continue avec les réponses de Claude Code.
+- Le menu indique l'âge du relevé et les problèmes de lecture directe. S'il
+  affiche « connexion à Claude Code à vérifier », lance `./connect.sh status`
+  depuis le dossier du projet, puis `./connect.sh` si Claude Code n'est pas
+  connecté. S'il est connecté, le texte de `/usage` a peut-être changé.
 - Couleurs : orange, puis jaune à partir de 80 % et rouge à partir de 95 %.
 
 ## Vie privée
 
-Le mod et l'application n'ont pas accès à tes identifiants et n'envoient rien
-eux-mêmes sur Internet. Quand c'est possible, le mod demande les chiffres à
-l'application Claude, qui les lit avec sa propre connexion. Le mod garde son
-dernier relevé dans le stockage de Claude Code et
-l'écrit dans un fichier local, que l'application lit :
-`~/Library/Application Support/JaugeUtilisation/reading.json`. Un relevé contient
-seulement le type de chaque limite, son pourcentage, son heure de remise à zéro,
-l'heure du relevé et, quand il vient de l'application Claude, cette source.
+Le mod et l'application ne lisent pas tes identifiants et n'envoient rien
+eux-mêmes sur Internet. Claude Code et l'application Claude récupèrent les
+chiffres auprès d'Anthropic, chacun avec sa propre connexion. Celle créée par
+`connect.sh` est enregistrée et gérée par Claude Code.
+
+Les derniers relevés restent sur ton Mac, dans
+`~/Library/Application Support/JaugeUtilisation/` : `reading.json` pour le mod et
+`direct.json` pour l'application. Le mod garde aussi le sien dans le stockage de
+Claude Code. Un relevé contient seulement le type de chaque limite, son
+pourcentage, son heure de remise à zéro, l'heure du relevé et, pour le mod, s'il
+vient de l'application Claude.
 
 ## Désinstaller
 
@@ -101,6 +118,13 @@ Pour l'application, depuis le dossier du projet :
 
 ```bash
 ./uninstall.sh
+```
+
+Pour supprimer aussi la connexion de Claude Code, seulement si tu ne t'en sers
+pas ailleurs (par exemple dans un terminal) :
+
+```bash
+./connect.sh logout
 ```
 
 Pour le mod :

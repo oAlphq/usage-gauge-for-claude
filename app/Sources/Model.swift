@@ -34,8 +34,23 @@ struct Reading: Codable {
     let at: Double
     let limits: [Limit]
 
-    static let defaultURL = FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent("Library/Application Support/JaugeUtilisation/reading.json")
+    static let folder = FileManager.default.homeDirectoryForCurrentUser
+        .appendingPathComponent("Library/Application Support/JaugeUtilisation")
+    /// Written by the mod.
+    static let modURL = folder.appendingPathComponent("reading.json")
+    /// Written by this app, from `/usage`. Two files, so neither overwrites the other.
+    static let directURL = folder.appendingPathComponent("direct.json")
+
+    static func latest() -> Reading? {
+        [modURL, directURL].compactMap(load).max { $0.at < $1.at }
+    }
+
+    func save(to url: URL) {
+        guard let data = try? JSONEncoder().encode(self) else { return }
+        try? FileManager.default.createDirectory(
+            at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? data.write(to: url, options: .atomic)
+    }
 
     /// Nil when the file is missing or only partly written.
     static func load(_ url: URL) -> Reading? {
