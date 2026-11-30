@@ -59,8 +59,8 @@ git clone https://github.com/oAlphq/usage-gauge-for-claude.git
 ```
 
 Le script compile l'application sur ton Mac, l'installe dans `/Applications`
-et la lance à chaque ouverture de session. Le pourcentage apparaît après une
-réponse de Claude dans une session Claude Code où le mod est actif.
+et la lance à chaque ouverture de session. Le pourcentage apparaît dès que le
+mod, actif dans une session Claude Code, a fait un premier relevé.
 
 L'application est signée localement, mais elle n'est pas notariée par Apple.
 C'est pour cela que le projet propose de la compiler plutôt que de la
@@ -68,19 +68,32 @@ télécharger toute prête.
 
 ## À savoir
 
-- **Les chiffres viennent des réponses reçues dans Claude Code.** Ce que tu
-  utilises dans le chat, sur ton téléphone ou sur un autre appareil n'apparaît
-  qu'après la prochaine réponse dans Claude Code. Le menu indique l'âge du relevé.
+- **Dans l'application de bureau Claude**, le mod demande les limites du compte
+  à l'application environ toutes les minutes, sans envoyer de message à Claude.
+  L'utilisation du chat est donc comptée aussi (testé sur un seul Mac). Il faut
+  qu'au moins une session Claude Code avec le mod reste active dans
+  l'application : sinon, les chiffres ne se mettent plus à jour.
+- **Si cette lecture n'est pas disponible**, par exemple si Claude Code est
+  utilisé seul dans un terminal, les chiffres viennent des réponses reçues dans
+  Claude Code. Ce que tu utilises ailleurs n'apparaît alors qu'après la
+  prochaine réponse.
+- Cette lecture utilise un outil interne de l'application Claude (`get_usage`).
+  Il peut changer ou disparaître : la jauge continuerait alors avec les réponses
+  de Claude Code.
+- Le menu indique l'âge du relevé. S'il continue d'augmenter, ouvre une session
+  Claude Code ; si cela ne suffit pas, envoies-y un message.
 - Couleurs : orange, puis jaune à partir de 80 % et rouge à partir de 95 %.
 
 ## Vie privée
 
-Le mod et l'application n'utilisent pas tes identifiants et n'envoient rien sur
-Internet. Le mod garde son dernier relevé dans le stockage de Claude Code et
+Le mod et l'application n'ont pas accès à tes identifiants et n'envoient rien
+eux-mêmes sur Internet. Quand c'est possible, le mod demande les chiffres à
+l'application Claude, qui les lit avec sa propre connexion. Le mod garde son
+dernier relevé dans le stockage de Claude Code et
 l'écrit dans un fichier local, que l'application lit :
 `~/Library/Application Support/JaugeUtilisation/reading.json`. Un relevé contient
-seulement le type de chaque limite, son pourcentage, son heure de remise à zéro
-et l'heure du relevé.
+seulement le type de chaque limite, son pourcentage, son heure de remise à zéro,
+l'heure du relevé et, quand il vient de l'application Claude, cette source.
 
 ## Désinstaller
 

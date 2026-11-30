@@ -62,7 +62,7 @@ struct Summary {
     init(_ reading: Reading?, now: Date) {
         guard let reading else {
             percent = nil
-            lines = ["En attente d'une réponse de Claude dans Code"]
+            lines = ["En attente du premier relevé"]
             return
         }
         func line(_ name: String, _ limit: Limit?) -> String {
@@ -75,7 +75,7 @@ struct Summary {
         lines = [
             line("5 heures", session),
             line("Semaine", reading.limit("seven_day")),
-            "Relevé dans Code il y a \(duration(age))",
+            "Relevé il y a \(duration(age))",
         ]
     }
 }

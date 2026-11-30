@@ -1,6 +1,6 @@
 {
   "name": "jauge-utilisation",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Jauge ronde ouverte en bas : utilisation de la limite de 5 heures, remise à zéro automatique",
   "types": "./types/index.d.ts",
   "author": {

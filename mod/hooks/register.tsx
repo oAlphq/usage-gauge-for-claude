@@ -8,6 +8,7 @@ import {
   duration,
   gaugeSvg,
   isOver,
+  parseAppUsage,
   percentOf,
   resetText,
 } from './gauge'
@@ -30,6 +31,7 @@ const OLD_PANE = 'jauge-utilisation'
 // the mod shows the most recent figure any of them received.
 const STORE = 'reading-1'
 const TICK_MS = 15_000
+const APP_MS = 60_000
 
 const find = (r: Reading | null, kind: string): Limit | undefined =>
   r?.limits.find(limit => limit.kind === kind)
@@ -63,7 +65,11 @@ const share = async ($: EngineInterface, value: Reading | null) => {
   }
 }
 
-const save = async ($: EngineInterface, limits: readonly Limit[]) => {
+const save = async (
+  $: EngineInterface,
+  limits: readonly Limit[],
+  source?: 'app',
+) => {
   const next: Reading = {
     at: await $.clock.now(),
     limits: limits.map(({ kind, percentUsed, resetsAt }) =>
@@ -71,10 +77,36 @@ const save = async ($: EngineInterface, limits: readonly Limit[]) => {
         ? { kind, percentUsed }
         : { kind, percentUsed, resetsAt },
     ),
+    ...(source === undefined ? {} : { source }),
   }
   await update($, reading, () => next)
   await $.store.set(STORE, next)
   await share($, next)
+}
+
+// The desktop app's own reading of the account's limits: no model call, and
+// nothing of the sign-in reaches the mod. Absent elsewhere (a terminal), where
+// the readings from Claude Code's responses go on alone.
+const readApp = async ($: EngineInterface) => {
+  try {
+    const { content, isError } = await $.mcp.call(
+      'ccd_session_mgmt',
+      'get_usage',
+      {},
+    )
+    if (isError) return
+    const text = content
+      .map(block =>
+        block.type === 'text' && typeof block.text === 'string'
+          ? block.text
+          : '',
+      )
+      .join('')
+    const limits = parseAppUsage(text)
+    if (limits.length > 0) await save($, limits, 'app')
+  } catch {
+    // Not available here.
+  }
 }
 
 const adopt = async ($: EngineInterface) => {
@@ -109,6 +141,16 @@ export const register: Register = on => {
         await update($, tick, () => at)
       })()
     })
+
+    let isReading = false
+    const poll = async () => {
+      if (isReading) return
+      isReading = true
+      await readApp($)
+      isReading = false
+    }
+    void poll()
+    $.clock.every(APP_MS, () => void poll())
 
     void $.ui.close({ id: OLD_PANE }).catch(() => {})
 

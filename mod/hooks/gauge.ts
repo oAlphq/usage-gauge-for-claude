@@ -3,6 +3,41 @@ import type { Limit } from '../types'
 export const SESSION = 'five_hour'
 export const WEEK = 'seven_day'
 
+const KINDS: Record<string, string> = {
+  '5-hour limit': SESSION,
+  'Weekly · all models': WEEK,
+}
+
+/**
+ * The limits in the desktop app's `get_usage` answer, or none when the answer
+ * is not the expected one (unavailable, an error, a changed format).
+ */
+export const parseAppUsage = (text: string): Limit[] => {
+  try {
+    const plan = (
+      JSON.parse(text) as {
+        plan?: {
+          status?: unknown
+          windows?: { label?: unknown; percentUsed?: unknown; resetsAt?: unknown }[]
+        }
+      }
+    ).plan
+    if (plan?.status !== 'ok' || !Array.isArray(plan.windows)) return []
+
+    const limits = plan.windows.flatMap(({ label, percentUsed, resetsAt }) => {
+      const kind = typeof label === 'string' ? KINDS[label] : undefined
+      if (kind === undefined || typeof percentUsed !== 'number') return []
+      return typeof resetsAt === 'string'
+        ? [{ kind, percentUsed, resetsAt }]
+        : [{ kind, percentUsed }]
+    })
+
+    return limits.some(limit => limit.kind === SESSION) ? limits : []
+  } catch {
+    return []
+  }
+}
+
 /** True once the window this figure belongs to has ended. */
 export const isOver = (limit: Limit, now: number): boolean =>
   limit.resetsAt !== undefined && Date.parse(limit.resetsAt) <= now

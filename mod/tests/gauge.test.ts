@@ -96,3 +96,52 @@ test('shares the reading with the menu bar app, never an older one', async ($, o
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
   expect(paths.length).toBe(1)
 })
+
+const usage = (percentUsed: number, status = 'ok') =>
+  JSON.stringify({
+    plan: {
+      status,
+      windows: [
+        { label: '5-hour limit', percentUsed, resetsAt: '2026-11-30T09:00:00Z' },
+        { label: 'Weekly · all models', percentUsed: 27 },
+      ],
+    },
+  })
+
+test("follows the app's reading, and keeps the last one when it fails", async ($, on) => {
+  const clock = mock.clock(on, { now: NOW })
+  mock.store(on, seed)
+  let answer = usage(50)
+  let isError = false
+  const calls: string[] = []
+  on('ui.close', () => ({ value: undefined }))
+  on('mcp.call', (_, e) => {
+    calls.push(`${e.server}/${e.tool}`)
+    return { value: { content: [{ type: 'text', text: answer }], isError } }
+  })
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await clock.advance(1)
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  const alt = async () => (await ui.find({ type: 'Svg' }))?.props.alt
+  const shows = (n: number) => `${n} % de la limite de 5 heures utilisés`
+  expect(calls[0]).toBe('ccd_session_mgmt/get_usage')
+  expect(await alt()).toBe(shows(50))
+
+  answer = usage(55)
+  await clock.advance(60_000)
+  expect(await alt()).toBe(shows(55))
+
+  for (const bad of ['not json', '{}', usage(90, 'unavailable')]) {
+    answer = bad
+    await clock.advance(60_000)
+    expect(await alt()).toBe(shows(55))
+  }
+
+  answer = usage(90)
+  isError = true
+  await clock.advance(60_000)
+  expect(await alt()).toBe(shows(55))
+  await ui.unmount()
+})
