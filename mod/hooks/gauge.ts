@@ -1,0 +1,53 @@
+import type { Limit } from '../types'
+
+export const SESSION = 'five_hour'
+export const WEEK = 'seven_day'
+
+/** True once the window this figure belongs to has ended. */
+export const isOver = (limit: Limit, now: number): boolean =>
+  limit.resetsAt !== undefined && Date.parse(limit.resetsAt) <= now
+
+/** The percentage to show: 0 as soon as the window has been reset. */
+export const percentOf = (limit: Limit, now: number): number =>
+  isOver(limit, now)
+    ? 0
+    : Math.round(Math.min(100, Math.max(0, limit.percentUsed)))
+
+export const duration = (ms: number): string => {
+  const minutes = Math.max(1, Math.ceil(ms / 60_000))
+  const days = Math.floor(minutes / 1440)
+  const hours = Math.floor((minutes % 1440) / 60)
+  const rest = minutes % 60
+
+  if (days > 0) return `${days} j ${hours} h`
+  if (hours > 0) return `${hours} h ${String(rest).padStart(2, '0')}`
+  return `${rest} min`
+}
+
+export const resetText = (limit: Limit, now: number): string => {
+  if (limit.resetsAt === undefined) return 'Limite en cours'
+  if (isOver(limit, now)) return 'Réinitialisé'
+  return `Réinit. dans ${duration(Date.parse(limit.resetsAt) - now)}`
+}
+
+// Three quarters of a circle, from lower left to lower right over the top:
+// the missing quarter is the opening at the bottom.
+const ARC = 'M9.27 34.73A18 18 0 1 1 34.73 34.73'
+
+export const gaugeSvg = (percent: number | null): string => {
+  const p = percent ?? 0
+  const color = p >= 95 ? '#D64545' : p >= 80 ? '#D9A13B' : '#D97757'
+  const label = percent === null ? '–' : String(percent)
+  const fill =
+    p > 0
+      ? `<path d="${ARC}" pathLength="100" stroke="${color}" stroke-dasharray="${p} 200"/>`
+      : ''
+
+  return (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44">' +
+    '<g fill="none" stroke-width="4" stroke-linecap="round">' +
+    `<path d="${ARC}" stroke="#8A8A85" stroke-opacity="0.3"/>${fill}</g>` +
+    '<text x="22" y="26" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif" ' +
+    `font-size="12" font-weight="600" fill="#8A8A85">${label}</text></svg>`
+  )
+}

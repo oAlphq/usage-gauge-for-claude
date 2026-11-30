@@ -1,0 +1,12 @@
+{
+  "name": "usage-gauge-for-claude",
+  "description": "Jauge d'utilisation de Claude pour Claude Code et la barre des menus du Mac",
+  "owner": { "name": "oAlphq" },
+  "plugins": [
+    {
+      "name": "jauge-utilisation",
+      "source": "./mod",
+      "description": "Jauge ronde de l'utilisation de Claude dans Claude Code"
+    }
+  ]
+}
