@@ -23,10 +23,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         self.timer = timer
 
         fetch()
-        let directTimer = Timer(timeInterval: 300, repeats: true) { [weak self] _ in
+        let directTimer = Timer(timeInterval: 60, repeats: true) { [weak self] _ in
             self?.fetch()
         }
-        directTimer.tolerance = 15
+        directTimer.tolerance = 5
         RunLoop.main.add(directTimer, forMode: .common)
         self.directTimer = directTimer
     }

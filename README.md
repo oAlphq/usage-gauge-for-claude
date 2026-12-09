@@ -81,7 +81,7 @@ télécharger toute prête.
 ## À savoir
 
 - **L'application** lance la commande `/usage` de Claude Code au démarrage, puis
-  environ toutes les 5 minutes. Cela n'appelle pas le modèle. Elle compte aussi
+  environ toutes les minutes. Cela n'appelle pas le modèle. Elle compte aussi
   l'utilisation du chat et fonctionne avec l'application Claude fermée (testé
   sur un seul Mac). Elle lance seulement un Claude Code signé par Anthropic,
   sans tes réglages ni tes mods.
