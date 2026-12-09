@@ -20,10 +20,11 @@ func gaugeImage(percent: Int?, size: CGFloat = 18) -> NSImage {
 
         arc(1, NSColor.labelColor.withAlphaComponent(0.25))
         if let percent, percent > 0 {
+            // Same colours and thresholds as the usage page in the Claude app.
             let color: NSColor =
-                percent >= 95 ? NSColor(srgbRed: 0.84, green: 0.27, blue: 0.27, alpha: 1)
-                : percent >= 80 ? NSColor(srgbRed: 0.85, green: 0.63, blue: 0.23, alpha: 1)
-                : NSColor(srgbRed: 0.85, green: 0.47, blue: 0.34, alpha: 1)
+                percent >= 90 ? NSColor(srgbRed: 220 / 255, green: 60 / 255, blue: 61 / 255, alpha: 1)
+                : percent >= 75 ? NSColor(srgbRed: 251 / 255, green: 179 / 255, blue: 21 / 255, alpha: 1)
+                : NSColor(srgbRed: 37 / 255, green: 125 / 255, blue: 224 / 255, alpha: 1)
             arc(CGFloat(percent) / 100, color)
         }
         return true

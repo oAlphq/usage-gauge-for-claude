@@ -71,7 +71,8 @@ const ARC = 'M9.27 34.73A18 18 0 1 1 34.73 34.73'
 
 export const gaugeSvg = (percent: number | null): string => {
   const p = percent ?? 0
-  const color = p >= 95 ? '#D64545' : p >= 80 ? '#D9A13B' : '#D97757'
+  // Same colours and thresholds as the usage page in the Claude app.
+  const color = p >= 90 ? '#DC3C3D' : p >= 75 ? '#FBB315' : '#257DE0'
   const label = percent === null ? '–' : String(percent)
   const fill =
     p > 0

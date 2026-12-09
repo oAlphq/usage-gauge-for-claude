@@ -96,7 +96,7 @@ télécharger toute prête.
   affiche « connexion à Claude Code à vérifier », lance `./connect.sh status`
   depuis le dossier du projet, puis `./connect.sh` si Claude Code n'est pas
   connecté. S'il est connecté, le texte de `/usage` a peut-être changé.
-- Couleurs : orange, puis jaune à partir de 80 % et rouge à partir de 95 %.
+- Couleurs : les mêmes que l'app Claude. Bleu, puis orange à partir de 75 % et rouge à partir de 90 %.
 
 ## Vie privée
 
