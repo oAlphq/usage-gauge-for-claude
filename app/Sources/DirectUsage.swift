@@ -48,7 +48,9 @@ enum DirectUsage {
     }
 
     private static func parseLine(_ line: String, kind: String, now: Date) -> Limit? {
-        let pattern = #"^[^:]+: (\d+(?:\.\d+)?)% used(?: · resets (.+) \(([^()]+)\))?\s*$"#
+        // Claude Code may add details between "used" and "resets",
+        // such as "· 11m of 5h" or "· day 5 of 7".
+        let pattern = #"^[^:]+: (\d+(?:\.\d+)?)% used(?: · [^·]*?)*?(?: · resets (.+) \(([^()]+)\))?\s*$"#
         guard let regex = try? NSRegularExpression(pattern: pattern),
             let match = regex.firstMatch(in: line, range: NSRange(line.startIndex..., in: line))
         else { return nil }
