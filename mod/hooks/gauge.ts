@@ -38,6 +38,26 @@ export const parseAppUsage = (text: string): Limit[] => {
   }
 }
 
+/**
+ * Usage only rises within a window, so a lower figure for the same window is
+ * a source lagging behind (the app answers a minute after a response), not news.
+ */
+export const keepHighest = (
+  previous: readonly Limit[],
+  limits: readonly Limit[],
+): Limit[] =>
+  limits.map(limit => {
+    const old = previous.find(p => p.kind === limit.kind)
+    const sameWindow =
+      old?.resetsAt !== undefined &&
+      limit.resetsAt !== undefined &&
+      // shortcut: resets under 5 min apart count as one window, revisit if a window ever lasts under 5 min.
+      Math.abs(Date.parse(old.resetsAt) - Date.parse(limit.resetsAt)) < 300_000
+    return sameWindow && old.percentUsed > limit.percentUsed
+      ? { ...limit, percentUsed: old.percentUsed }
+      : limit
+  })
+
 /** True once the window this figure belongs to has ended. */
 export const isOver = (limit: Limit, now: number): boolean =>
   limit.resetsAt !== undefined && Date.parse(limit.resetsAt) <= now

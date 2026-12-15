@@ -42,7 +42,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 case .success(let direct):
                     direct.save(to: Reading.directURL)
                     // Shown even if the file could not be written.
-                    if direct.at > (self.reading?.at ?? 0) { self.reading = direct }
+                    if direct.at > (self.reading?.at ?? 0) { self.reading = direct.keepingHighest(of: self.reading) }
                     self.failure = nil
                 case .failure(let failure):
                     self.failure = failure
@@ -55,7 +55,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) { refresh() }
 
     private func refresh() {
-        if let latest = Reading.latest(), latest.at > (reading?.at ?? 0) { reading = latest }
+        if let latest = Reading.latest(), latest.at > (reading?.at ?? 0) {
+            reading = latest.keepingHighest(of: reading)
+        }
         let summary = Summary(reading, now: Date())
         let title = summary.percent.map { "\($0) %" } ?? "–"
         item.button?.image = gaugeImage(percent: summary.percent)

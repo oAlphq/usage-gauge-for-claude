@@ -59,6 +59,19 @@ struct Reading: Codable {
     }
 
     func limit(_ kind: String) -> Limit? { limits.first { $0.kind == kind } }
+
+    /// Usage only rises within a window: a lower figure for the same window is a
+    /// source lagging behind the other, so the higher one is kept.
+    func keepingHighest(of previous: Reading?) -> Reading {
+        Reading(at: at, limits: limits.map { limit in
+            guard let old = previous?.limit(limit.kind),
+                let a = old.resetDate, let b = limit.resetDate,
+                // shortcut: resets under 5 min apart count as one window, revisit if a window ever lasts under 5 min.
+                abs(a.timeIntervalSince(b)) < 300, old.percentUsed > limit.percentUsed
+            else { return limit }
+            return Limit(kind: limit.kind, percentUsed: old.percentUsed, resetsAt: limit.resetsAt)
+        })
+    }
 }
 
 func duration(_ seconds: TimeInterval) -> String {

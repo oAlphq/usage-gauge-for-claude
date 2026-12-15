@@ -8,6 +8,7 @@ import {
   duration,
   gaugeSvg,
   isOver,
+  keepHighest,
   parseAppUsage,
   percentOf,
   resetText,
@@ -70,9 +71,10 @@ const save = async (
   limits: readonly Limit[],
   source?: 'app',
 ) => {
+  const previous = (await read($, reading))?.limits ?? []
   const next: Reading = {
     at: await $.clock.now(),
-    limits: limits.map(({ kind, percentUsed, resetsAt }) =>
+    limits: keepHighest(previous, limits).map(({ kind, percentUsed, resetsAt }) =>
       resetsAt === undefined
         ? { kind, percentUsed }
         : { kind, percentUsed, resetsAt },

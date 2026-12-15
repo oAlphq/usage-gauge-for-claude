@@ -1,5 +1,7 @@
 import { expect, mock, test } from 'claude-code/testing'
 
+import { keepHighest } from '../hooks/gauge'
+
 const BAND = {
   plugin: 'jauge-utilisation',
   component: 'AbovePrompt',
@@ -144,4 +146,13 @@ test("follows the app's reading, and keeps the last one when it fails", async ($
   await clock.advance(60_000)
   expect(await alt()).toBe(shows(55))
   await ui.unmount()
+})
+
+test('never goes back within a window, starts over at a new one', async () => {
+  const old = [{ kind: 'five_hour', percentUsed: 28, resetsAt: '2026-12-16T00:20:00.000Z' }]
+  const lagging = [{ kind: 'five_hour', percentUsed: 27, resetsAt: '2026-12-16T00:20:00.148Z' }]
+  const next = [{ kind: 'five_hour', percentUsed: 3, resetsAt: '2026-12-16T05:20:00Z' }]
+  expect(keepHighest(old, lagging)[0]?.percentUsed).toBe(28)
+  expect(keepHighest(lagging, old)[0]?.percentUsed).toBe(28)
+  expect(keepHighest(old, next)[0]?.percentUsed).toBe(3)
 })
